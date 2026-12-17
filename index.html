@@ -215,6 +215,40 @@ footer{border-top-color:#0c1343}
 .skip{display:block;width:100%;margin-top:12px;padding:10px;font-size:13px;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
 td.nil{color:#c4beb7;font-weight:400}
 body.open{overflow:hidden}
+
+/* ---- 18 Dec: tick control, readable series tones, tap states ---- */
+:root{--accent-text:#0c1343;--accent-fill:#0c1343;--on-fill:#fff;--on-hero:#fff}
+.sv-title{color:var(--accent-text)}
+.pdfbtn{color:var(--accent-text);border-color:var(--accent-text);min-height:40px}
+td.mrp{color:var(--accent-text)}
+.chip{min-height:36px}
+.chip.on{background:var(--accent-fill);border-color:var(--accent-fill);color:var(--on-fill)}
+.bar .b1{background:var(--accent-fill);color:var(--on-fill)}
+.shero{color:var(--on-hero)}
+.shero h1 em{color:var(--on-hero);opacity:.8}
+#sv[data-s=ultra] .shero h1 em{color:var(--accent2);opacity:1}
+th{color:#5d6572;font-size:10px}
+th .nt{text-transform:none;letter-spacing:.04em}
+th.ck,td.ck{width:52px;padding:0;text-align:center}
+.box{display:inline-block;position:relative;width:28px;height:28px;border-radius:50%;border:1.5px solid #bdb6ae;background:transparent;
+  vertical-align:middle;transition:background .15s,border-color .15s}
+.box::before{content:'';position:absolute;left:50%;top:50%;width:12px;height:12px;transform:translate(-50%,-50%);
+  background:linear-gradient(#8f8880,#8f8880) center/12px 1.6px no-repeat,linear-gradient(#8f8880,#8f8880) center/1.6px 12px no-repeat}
+.box::after,tr.sel .box::after{content:none}
+td.mrp.nil{color:#c4beb7;font-weight:400}
+tr.sel .box{background:var(--accent-fill);border-color:var(--accent-fill)}
+tr.sel .box::before{width:11px;height:6px;background:none;border:solid var(--on-fill);border-width:0 0 2px 2px;
+  transform:translate(-45%,-95%) rotate(-45deg)}
+tbody tr{-webkit-tap-highlight-color:transparent}
+tbody tr:active td{background:color-mix(in srgb,var(--accent) 10%,transparent)}
+@media(hover:hover){tbody tr:hover td{background:#f4f2f0}tbody tr:hover .box{border-color:var(--accent-text)}}
+tbody tr:focus-visible{outline:2px solid var(--accent-text);outline-offset:-2px}
+.chip:focus-visible,.btn:focus-visible,.pdfbtn:focus-visible,.back:focus-visible,.sc:focus-visible,.gbtn:focus-visible{outline:2px solid var(--accent-text);outline-offset:2px}
+.enq-btn{width:100%;padding:14px 18px;font-size:15px}
+.enq-btn:active{transform:scale(.99)}
+@media(min-width:720px){.dock .wrap{justify-content:flex-end}.enq-btn{width:auto;min-width:340px}}
+.sel-list button{padding:10px 4px 10px 12px;min-height:40px;font-weight:500}
+.sel-list div{align-items:center}
 </style>
 </head>
 <body>
@@ -256,8 +290,9 @@ body.open{overflow:hidden}
 </div></footer>
 
 <div class="dock" id="dock"><div class="wrap">
-  <div class="n"><b id="cnt">0</b> item(s) selected</div>
-  <button class="btn wa" onclick="openSheet()">Send enquiry</button>
+  <button class="btn wa enq-btn" onclick="openSheet()">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.6 14.1c-.2.7-1.4 1.3-1.9 1.3-.5.1-1.1.1-1.8-.1-.4-.1-1-.3-1.7-.6-3-1.3-4.9-4.3-5.1-4.5-.1-.2-1.2-1.6-1.2-3.1s.8-2.2 1.1-2.5c.3-.3.6-.4.8-.4h.6c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.7-.1l1.9.9c.3.1.5.2.5.3.1.2.1.8-.1 1.5z"/></svg>
+    <span>Enquire on WhatsApp (<span id="cnt">0</span>)</span></button>
 </div></div>
 
 <div id="ov">
@@ -317,20 +352,40 @@ function showEnquiry(q){
   box.innerHTML = `<div class="enq-head"><div class="eyebrow">Enquiry</div>
       <h1>${who || 'Customer selection'}</h1><p>${want.size} item(s) selected${srcTag} · rows in colour are what he asked for</p></div>` +
     out.map(({s,c,p,pi,hit})=>{
-      const head = p.head.map(h=>`<th>${esc(h.replace('MRP (Rs) ','MRP (Rs)<br>'))}</th>`).join('');
+      const head = p.head.map(h=>`<th>${esc(h.replace('MRP (Rs) ','MRP (Rs)\n')).replace('(Rs)','<span class="nt">(Rs)</span>').replace('\n','<br>')}</th>`).join('');
       const rows = p.rows.map((r,ri)=>`<tr class="${hit[ri]?'sel':'dim'}">${r.map((v,i)=>`<td class="${p.head[i].startsWith('MRP')?'mrp':''}${v?'':' nil'}">${v?esc(v):'—'}</td>`).join('')}</tr>`).join('');
-      const ph = p.images.length ? `<div class="ph">${p.images.map(i=>`<img src="${i}" alt="">`).join('')}</div>` : '';
-      return `<article class="card" style="--accent:${s.color}"><div class="hd"><div class="nm">${esc(p.name)}<span class="tagS">${esc(s.name)} · ${esc(c.name)}</span></div></div>${ph}
+      const ph = p.images.length ? `<div class="ph">${p.images.map(i=>`<img src="${i}" alt="" loading="lazy">`).join('')}</div>` : '';
+      return `<article class="card" style="${toneVars(s.color)}"><div class="hd"><div class="nm">${esc(p.name)}<span class="tagS">${esc(s.name)} · ${esc(c.name)}</span></div></div>${ph}
         <div class="tb"><table><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div></article>`;
     }).join('') + (out.length ? '' : '<p class="note">These product codes are no longer in the catalogue.</p>') +
     `<p style="margin:26px 0"><a class="pdfbtn" href="./">Open full catalogue</a></p>`;
   document.querySelector('footer').before(box);
 }
 
+const hex2rgb = h => [1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const lin = v => (v/=255) <= .03928 ? v/12.92 : ((v+.055)/1.055)**2.4;
+const lum = h => { const [r,g,b] = hex2rgb(h).map(lin); return .2126*r + .7152*g + .0722*b; };
+const ratio = (a,b) => { const [x,y] = [lum(a),lum(b)].sort((m,n)=>n-m); return (x+.05)/(y+.05); };
+const darken = (h,t) => '#' + hex2rgb(h).map(v=>Math.round(v*(1-t)).toString(16).padStart(2,'0')).join('');
+function tones(c){
+  const paper = '#fbfaf9', navy = '#0c1343';
+  let text = c; for (let t = .05; ratio(text,paper) < 4.5 && t < .9; t += .05) text = darken(c,t);
+  let fill = c, on = '#ffffff';
+  if (ratio('#ffffff',c) < 4.5) {
+    let f = c; for (let t = .05; ratio('#ffffff',f) < 4.5 && t <= .25; t += .05) f = darken(c,t);
+    if (ratio('#ffffff',f) >= 4.5) fill = f; else on = navy;
+  }
+  const hero = ratio('#ffffff',c) >= 3 ? '#ffffff' : navy;
+  return {text, fill, on, hero};
+}
+const toneVars = c => { const t = tones(c); return `--accent:${c};--accent-text:${t.text};--accent-fill:${t.fill};--on-fill:${t.on};--on-hero:${t.hero}`; };
+
 function route(){
   const h = location.hash.slice(1), s = DATA.series.find(x=>slug(x.name)===h);
   const R=document.documentElement.style;
-  R.setProperty('--accent', s ? s.color : '#0c1343'); R.setProperty('--accent2', s && s.accent2 ? s.accent2 : '#9d9079'); R.setProperty('--bronze', s && s.accent2 ? s.accent2 : '#9d9079');
+  const tv = tones(s ? s.color : '#0c1343');
+  R.setProperty('--accent', s ? s.color : '#0c1343'); R.setProperty('--accent-text', tv.text); R.setProperty('--accent-fill', tv.fill);
+  R.setProperty('--on-fill', tv.on); R.setProperty('--on-hero', tv.hero); R.setProperty('--accent2', s && s.accent2 ? s.accent2 : '#9d9079'); R.setProperty('--bronze', s && s.accent2 ? s.accent2 : '#9d9079');
   document.querySelector('meta[name=theme-color]').content = s ? s.color : '#0c1343';
   $('.whero').hidden = !!s; $('.ticker').hidden = !!s; $('#home2').hidden = !!s; $('#sv').hidden = !s;
   if(s) renderSeries(s); window.scrollTo(0,0);
@@ -349,17 +404,21 @@ function renderSeries(s){
       ${c.note ? `<div class="note">${esc(c.note)}</div>` : ''}
       ${c.products.map((p,pi)=>card(s,c,p,pi)).join('')}
     </section>`).join('');
-  document.querySelectorAll('tbody tr').forEach(tr=>{ if(sel.has(tr.dataset.k)) tr.classList.add('sel'); tr.onclick=()=>toggle(tr); });
+  document.querySelectorAll('tbody tr').forEach(tr=>{
+    if(sel.has(tr.dataset.k)){ tr.classList.add('sel'); tr.setAttribute('aria-checked','true'); }
+    tr.onclick=()=>toggle(tr);
+    tr.onkeydown=e=>{ if(e.key===' '||e.key==='Enter'){ e.preventDefault(); toggle(tr); } };
+  });
   spy();
 }
 const title = s => s.toLowerCase().replace(/(^|\s|&)\S/g, m=>m.toUpperCase()).replace('Iso.','Isolators');
 
 function card(s,c,p,pi){
-  const head = p.head.map(h=>`<th>${esc(h.replace('MRP (Rs) ','MRP (Rs)<br>'))}</th>`).join('');
+  const head = p.head.map(h=>`<th>${esc(h.replace('MRP (Rs) ','MRP (Rs)\n')).replace('(Rs)','<span class="nt">(Rs)</span>').replace('\n','<br>')}</th>`).join('');
   const rows = p.rows.map((r,ri)=>{
     const k = [s.name,c.id,pi,ri].join('|');
     const label = r.filter((v,i)=>i!==p.code_col && !p.head[i].startsWith('MRP') && !/PACKAGING|CARTON|LENGTH/.test(p.head[i]) && v).join(' ');
-    return `<tr data-k="${esc(k)}" data-t="${esc(p.name+' — '+label)}" data-c="${esc(r[p.code_col]||'')}">
+    return `<tr tabindex="0" role="checkbox" aria-checked="false" data-k="${esc(k)}" data-t="${esc(p.name+' — '+label)}" data-c="${esc(r[p.code_col]||'')}">
       ${r.map((v,i)=>`<td class="${p.head[i].startsWith('MRP')?'mrp':''}${v?'':' nil'}">${v?esc(v):'—'}</td>`).join('')}<td class="ck"><span class="box"></span></td></tr>`}).join('');
   const ph = p.images.length ? `<div class="ph">${p.images.map(i=>`<img src="${i}" alt="" loading="lazy">`).join('')}</div>` : '';
   return `<article class="card"><div class="hd"><div class="nm">${esc(p.name)}</div></div>${ph}
@@ -369,8 +428,9 @@ function card(s,c,p,pi){
 
 function toggle(tr){
   const k = tr.dataset.k;
-  if(sel.has(k)){ sel.delete(k); tr.classList.remove('sel'); }
-  else { sel.set(k,{t:tr.dataset.t, c:tr.dataset.c, s:k.split('|')[0]}); tr.classList.add('sel'); }
+  if(sel.has(k)) sel.delete(k);
+  else sel.set(k,{t:tr.dataset.t, c:tr.dataset.c, s:k.split('|')[0]});
+  tr.classList.toggle('sel', sel.has(k)); tr.setAttribute('aria-checked', sel.has(k));
   updDock();
 }
 function updDock(){ keep.save(); $('#cnt').textContent = sel.size; $('#dock').classList.toggle('show', sel.size>0); }
@@ -380,7 +440,7 @@ function openSheet(){
   $('#err').textContent=''; document.body.classList.add('open');
 }
 function closeSheet(){ document.body.classList.remove('open'); }
-function rm(k){ sel.delete(k); document.querySelectorAll('tbody tr').forEach(tr=>{ if(tr.dataset.k===k) tr.classList.remove('sel'); }); updDock(); sel.size?openSheet():closeSheet(); }
+function rm(k){ sel.delete(k); document.querySelectorAll('tbody tr').forEach(tr=>{ if(tr.dataset.k===k){ tr.classList.remove('sel'); tr.setAttribute('aria-checked','false'); } }); updDock(); sel.size?openSheet():closeSheet(); }
 
 function send(skip){
   const f = {}; let miss = false;
