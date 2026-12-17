@@ -205,6 +205,7 @@ footer{border-top-color:#0c1343}
 .enq tr.dim td{color:#b5b0aa}
 .enq tbody tr{cursor:default}
 .tagS{margin-left:auto;font-family:'DM Sans',sans-serif;font-size:10.5px;letter-spacing:.06em;color:var(--muted);font-weight:500;text-transform:none}
+.skip{display:block;width:100%;margin-top:12px;padding:10px;font-size:13px;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
 </style>
 </head>
 <body>
@@ -261,11 +262,14 @@ footer{border-top-color:#0c1343}
     <button class="btn wa" onclick="send()">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.6 14.1c-.2.7-1.4 1.3-1.9 1.3-.5.1-1.1.1-1.8-.1-.4-.1-1-.3-1.7-.6-3-1.3-4.9-4.3-5.1-4.5-.1-.2-1.2-1.6-1.2-3.1s.8-2.2 1.1-2.5c.3-.3.6-.4.8-.4h.6c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.7-.1l1.9.9c.3.1.5.2.5.3.1.2.1.8-.1 1.5z"/></svg>
       Send on WhatsApp</button>
+    <button class="skip" onclick="send(true)">Skip and send without details</button>
   </div>
 </div>
 
 <script>
 let DATA, CFG, sel = new Map();
+const SRC = (()=>{ const v = new URLSearchParams(location.search).get('src');
+  try{ if(v) sessionStorage.setItem('vv_src', v); return v || sessionStorage.getItem('vv_src') || ''; }catch(e){ return v || ''; } })();
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
@@ -295,9 +299,10 @@ function showEnquiry(q){
     out.push({s,c,p,pi,hit});
   })));
   const who = [q.get('n'), q.get('c')].filter(Boolean).map(esc).join(' · ');
+  const srcTag = q.get('s') ? ` · via ${esc((CFG.sources||{})[q.get('s')] || q.get('s'))}` : '';
   const box = document.createElement('main'); box.className = 'wrap enq';
   box.innerHTML = `<div class="enq-head"><div class="eyebrow">Enquiry</div>
-      <h1>${who || 'Customer selection'}</h1><p>${want.size} item(s) selected · rows in colour are what he asked for</p></div>` +
+      <h1>${who || 'Customer selection'}</h1><p>${want.size} item(s) selected${srcTag} · rows in colour are what he asked for</p></div>` +
     out.map(({s,c,p,pi,hit})=>{
       const head = p.head.map(h=>`<th>${esc(h.replace('MRP (Rs) ','MRP (Rs)<br>'))}</th>`).join('');
       const rows = p.rows.map((r,ri)=>`<tr class="${hit[ri]?'sel':'dim'}">${r.map((v,i)=>`<td class="${p.head[i].startsWith('MRP')?'mrp':''}">${esc(v)}</td>`).join('')}</tr>`).join('');
@@ -364,19 +369,22 @@ function openSheet(){
 function closeSheet(){ document.body.classList.remove('open'); }
 function rm(k){ sel.delete(k); document.querySelectorAll('tbody tr').forEach(tr=>{ if(tr.dataset.k===k) tr.classList.remove('sel'); }); updDock(); sel.size?openSheet():closeSheet(); }
 
-function send(){
+function send(skip){
   const f = {}; let miss = false;
-  document.querySelectorAll('#fields input').forEach(i=>{ f[i.dataset.f]=i.value.trim(); if(!f[i.dataset.f]) miss=true; });
-  if(miss){ $('#err').textContent='Please fill in all fields.'; return; }
-  store.set('vv_lead', f);
-  const who = f.Name ? `I am ${f.Name}${f.City?' from '+f.City:''}.` : '';
+  if(!skip){
+    document.querySelectorAll('#fields input').forEach(i=>{ f[i.dataset.f]=i.value.trim(); if(!f[i.dataset.f]) miss=true; });
+    if(miss){ $('#err').textContent='Please fill in all fields, or tap Skip.'; return; }
+    store.set('vv_lead', f);
+  }
+  const who = f.Name ? `I am ${f.Name}${f.City?' from '+f.City:''}.` : (f.City ? `I am from ${f.City}.` : '');
   const items = [...sel.values()].map(v=>`• ${v.s} · ${v.t}${v.c?' ('+v.c+')':''}`).join('\n');
   const codes = [...sel.values()].map(v=>v.c).filter(Boolean);
   const view = location.origin + location.pathname + '?e=' + encodeURIComponent(codes.join(',')) +
-               (f.Name ? '&n=' + encodeURIComponent(f.Name) : '') + (f.City ? '&c=' + encodeURIComponent(f.City) : '');
-  const msg = `Hi ${CFG.brand}, ${who}\nI'm interested in:\n${items}\n\nMy selection: ${view}`;
+               (f.Name ? '&n=' + encodeURIComponent(f.Name) : '') + (f.City ? '&c=' + encodeURIComponent(f.City) : '') + (SRC ? '&s=' + encodeURIComponent(SRC) : '');
+  const via = SRC ? `\nVia: ${(CFG.sources||{})[SRC] || SRC}` : '';
+  const msg = `Hi ${CFG.brand},${who ? ' ' + who : ''}\nI'm interested in:\n${items}${via}\n\nMy selection: ${view}`;
   if(CFG.crm_webhook){ try{ fetch(CFG.crm_webhook,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain'},
-      body:JSON.stringify({...f, items:[...sel.values()], at:new Date().toISOString(), source:'catalogue'})}); }catch(e){} }
+      body:JSON.stringify({...f, items:[...sel.values()], at:new Date().toISOString(), source: SRC ? 'Exhibition: '+SRC : 'catalogue'})}); }catch(e){} }
   location.href = `https://wa.me/${CFG.whatsapp}?text=${encodeURIComponent(msg)}`;
 }
 

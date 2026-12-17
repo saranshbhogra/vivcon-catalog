@@ -5,5 +5,9 @@
   "Name",
   "City"
  ],
- "crm_webhook": ""
+ "crm_webhook": "",
+ "sources": {
+  "NEP-DEC26": "Kathmandu Expo, Dec 2026",
+  "AHD-JUN26": "Ahmedabad Expo, Jun 2026"
+ }
 }
