@@ -14,3 +14,11 @@ Update flow: update Catalogue tab → tell Claude "catalogue updated" → Claude
 
 Later: website "Catalog" button → link to this page (or copy this folder to vivcon.co.in/catalog and leave a redirect here).
 CRM: put the CRM endpoint in config.json → "crm_webhook"; every enquiry is also POSTed there.
+
+## Tests
+Front-end checks (5 screen sizes × 4 series, enquiry flow, WhatsApp message, salesman link, odd inputs, private mode, load failure):
+```
+python -m http.server 8765
+python tests/test_catalog.py http://localhost:8765/
+```
+Needs `pip install playwright` and `playwright install chromium`. Run before every publish.

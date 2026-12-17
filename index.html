@@ -282,10 +282,12 @@ const SRC = (()=>{ const v = new URLSearchParams(location.search).get('src');
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const keep = {load(){try{return new Map(JSON.parse(sessionStorage.getItem('vv_sel')||'[]'))}catch(e){return new Map()}},
+  save(){try{sessionStorage.setItem('vv_sel',JSON.stringify([...sel]))}catch(e){}}};
 const store = {get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 
-Promise.all([fetch('catalog.json').then(r=>r.json()), fetch('config.json').then(r=>r.json())]).then(([d,c])=>{
-  DATA=d; CFG=c;
+Promise.all([fetch('catalog.json',{cache:'no-cache'}).then(r=>r.json()), fetch('config.json',{cache:'no-cache'}).then(r=>r.json())]).then(([d,c])=>{
+  DATA=d; CFG=c; sel = keep.load(); updDock();
   $('#fullDl').href = d.full_pdf;
   $('#seriesGrid').innerHTML = d.series.map(s=>{
     const img = (s.categories[0].products[0]||{}).images?.[0] || '';
@@ -296,6 +298,8 @@ Promise.all([fetch('catalog.json').then(r=>r.json()), fetch('config.json').then(
   const q = new URLSearchParams(location.search);
   if (q.get('e')) { showEnquiry(q); return; }
   route(); window.addEventListener('hashchange', route);
+}).catch(()=>{
+  $('#seriesGrid').innerHTML = '<p class="note" style="grid-column:1/-1">Couldn\'t load the catalogue. Check your internet and <a href="" style="text-decoration:underline">try again</a>.</p>';
 });
 
 function showEnquiry(q){
@@ -369,7 +373,7 @@ function toggle(tr){
   else { sel.set(k,{t:tr.dataset.t, c:tr.dataset.c, s:k.split('|')[0]}); tr.classList.add('sel'); }
   updDock();
 }
-function updDock(){ $('#cnt').textContent = sel.size; $('#dock').classList.toggle('show', sel.size>0); }
+function updDock(){ keep.save(); $('#cnt').textContent = sel.size; $('#dock').classList.toggle('show', sel.size>0); }
 
 function openSheet(){
   $('#selList').innerHTML = [...sel].map(([k,v])=>`<div><span>${esc(v.s)} · ${esc(v.t)}${v.c?' ('+esc(v.c)+')':''}</span><button onclick="rm('${esc(k)}')">Remove</button></div>`).join('');
@@ -386,12 +390,19 @@ function send(skip){
     store.set('vv_lead', f);
   }
   const who = f.Name ? `I am ${f.Name}${f.City?' from '+f.City:''}.` : (f.City ? `I am from ${f.City}.` : '');
-  const items = [...sel.values()].map(v=>`• ${v.s} · ${v.t}${v.c?' ('+v.c+')':''}`).join('\n');
-  const codes = [...sel.values()].map(v=>v.c).filter(Boolean);
+  const all = [...sel.values()];
+  const codes = all.map(v=>v.c).filter(Boolean);
   const view = location.origin + location.pathname + '?e=' + encodeURIComponent(codes.join(',')) +
                (f.Name ? '&n=' + encodeURIComponent(f.Name) : '') + (f.City ? '&c=' + encodeURIComponent(f.City) : '') + (SRC ? '&s=' + encodeURIComponent(SRC) : '');
   const via = SRC ? `\nVia: ${(CFG.sources||{})[SRC] || SRC}` : '';
-  const msg = `Hi ${CFG.brand},${who ? ' ' + who : ''}\nI'm interested in:\n${items}${via}\n\nMy selection: ${view}`;
+  const build = lines => `Hi ${CFG.brand},${who ? ' ' + who : ''}\nI'm interested in:\n${lines}${via}\n\nMy selection: ${view}`;
+  const LIMIT = 1800;  // keep the WhatsApp link short enough for every phone
+  const full = all.map(v=>`• ${v.s} · ${v.t}${v.c?' ('+v.c+')':''}`);
+  const short = all.map(v=>`• ${v.c || v.t}`);
+  let msg = build(full.join('\n'));
+  if (encodeURIComponent(msg).length > LIMIT) msg = build(short.join('\n'));
+  for (let k = short.length - 1; encodeURIComponent(msg).length > LIMIT && k > 0; k--)
+    msg = build(short.slice(0, k).join('\n') + `\n+ ${short.length - k} more (see link)`);
   if(CFG.crm_webhook){ try{ fetch(CFG.crm_webhook,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain'},
       body:JSON.stringify({...f, items:[...sel.values()], at:new Date().toISOString(), source: SRC ? 'Exhibition: '+SRC : 'catalogue'})}); }catch(e){} }
   location.href = `https://wa.me/${CFG.whatsapp}?text=${encodeURIComponent(msg)}`;
