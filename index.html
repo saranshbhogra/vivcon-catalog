@@ -7,6 +7,13 @@
 <meta name="description" content="Vivcon product catalogue — MCBs, isolators, switchgears, distribution boards, switches and accessories.">
 <meta name="theme-color" content="#0c1343">
 <link rel="icon" href="img/logo.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Vivcon">
+<meta property="og:title" content="Vivcon Product Catalogue">
+<meta property="og:description" content="Lite · Classic · Pro · Ultra — browse the range, download the PDF and enquire on WhatsApp.">
+<meta property="og:image" content="https://saranshbhogra.github.io/vivcon-catalog/img/share.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,500&family=Lexend+Deca:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -206,6 +213,8 @@ footer{border-top-color:#0c1343}
 .enq tbody tr{cursor:default}
 .tagS{margin-left:auto;font-family:'DM Sans',sans-serif;font-size:10.5px;letter-spacing:.06em;color:var(--muted);font-weight:500;text-transform:none}
 .skip{display:block;width:100%;margin-top:12px;padding:10px;font-size:13px;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+td.nil{color:#c4beb7;font-weight:400}
+body.open{overflow:hidden}
 </style>
 </head>
 <body>
@@ -305,7 +314,7 @@ function showEnquiry(q){
       <h1>${who || 'Customer selection'}</h1><p>${want.size} item(s) selected${srcTag} · rows in colour are what he asked for</p></div>` +
     out.map(({s,c,p,pi,hit})=>{
       const head = p.head.map(h=>`<th>${esc(h.replace('MRP (Rs) ','MRP (Rs)<br>'))}</th>`).join('');
-      const rows = p.rows.map((r,ri)=>`<tr class="${hit[ri]?'sel':'dim'}">${r.map((v,i)=>`<td class="${p.head[i].startsWith('MRP')?'mrp':''}">${esc(v)}</td>`).join('')}</tr>`).join('');
+      const rows = p.rows.map((r,ri)=>`<tr class="${hit[ri]?'sel':'dim'}">${r.map((v,i)=>`<td class="${p.head[i].startsWith('MRP')?'mrp':''}${v?'':' nil'}">${v?esc(v):'—'}</td>`).join('')}</tr>`).join('');
       const ph = p.images.length ? `<div class="ph">${p.images.map(i=>`<img src="${i}" alt="">`).join('')}</div>` : '';
       return `<article class="card" style="--accent:${s.color}"><div class="hd"><div class="nm">${esc(p.name)}<span class="tagS">${esc(s.name)} · ${esc(c.name)}</span></div></div>${ph}
         <div class="tb"><table><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div></article>`;
@@ -332,7 +341,7 @@ function renderSeries(s){
   let n = 1;
   $('#svBody').innerHTML = s.categories.map(c=>`
     <section class="cat" id="c-${c.id}">
-      <h2><div class="bar"><div class="b1">${esc(c.name)}</div><div class="b2">${n++}</div></div></h2>
+      <h2><div class="bar"><div class="b1">${esc(title(c.name).toUpperCase())}</div><div class="b2">${n++}</div></div></h2>
       ${c.note ? `<div class="note">${esc(c.note)}</div>` : ''}
       ${c.products.map((p,pi)=>card(s,c,p,pi)).join('')}
     </section>`).join('');
@@ -347,7 +356,7 @@ function card(s,c,p,pi){
     const k = [s.name,c.id,pi,ri].join('|');
     const label = r.filter((v,i)=>i!==p.code_col && !p.head[i].startsWith('MRP') && !/PACKAGING|CARTON|LENGTH/.test(p.head[i]) && v).join(' ');
     return `<tr data-k="${esc(k)}" data-t="${esc(p.name+' — '+label)}" data-c="${esc(r[p.code_col]||'')}">
-      ${r.map((v,i)=>`<td class="${p.head[i].startsWith('MRP')?'mrp':''}">${esc(v)}</td>`).join('')}<td class="ck"><span class="box"></span></td></tr>`}).join('');
+      ${r.map((v,i)=>`<td class="${p.head[i].startsWith('MRP')?'mrp':''}${v?'':' nil'}">${v?esc(v):'—'}</td>`).join('')}<td class="ck"><span class="box"></span></td></tr>`}).join('');
   const ph = p.images.length ? `<div class="ph">${p.images.map(i=>`<img src="${i}" alt="" loading="lazy">`).join('')}</div>` : '';
   return `<article class="card"><div class="hd"><div class="nm">${esc(p.name)}</div></div>${ph}
     <div class="tb"><table><thead><tr>${head}<th class="ck"></th></tr></thead><tbody>${rows}</tbody></table>
