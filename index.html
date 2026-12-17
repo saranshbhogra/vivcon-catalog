@@ -249,6 +249,8 @@ tbody tr:focus-visible{outline:2px solid var(--accent-text);outline-offset:-2px}
 @media(min-width:720px){.dock .wrap{justify-content:flex-end}.enq-btn{width:auto;min-width:340px}}
 .sel-list button{padding:10px 4px 10px 12px;min-height:40px;font-weight:500}
 .sel-list div{align-items:center}
+.bar .b2{color:var(--on-accent2,#fff)}
+#sv .shero::after{opacity:1}
 </style>
 </head>
 <body>
@@ -367,25 +369,22 @@ const lin = v => (v/=255) <= .03928 ? v/12.92 : ((v+.055)/1.055)**2.4;
 const lum = h => { const [r,g,b] = hex2rgb(h).map(lin); return .2126*r + .7152*g + .0722*b; };
 const ratio = (a,b) => { const [x,y] = [lum(a),lum(b)].sort((m,n)=>n-m); return (x+.05)/(y+.05); };
 const darken = (h,t) => '#' + hex2rgb(h).map(v=>Math.round(v*(1-t)).toString(16).padStart(2,'0')).join('');
-function tones(c){
+function tones(c, c2){
   const paper = '#fbfaf9', navy = '#0c1343';
-  let text = c; for (let t = .05; ratio(text,paper) < 4.5 && t < .9; t += .05) text = darken(c,t);
-  let fill = c, on = '#ffffff';
-  if (ratio('#ffffff',c) < 4.5) {
-    let f = c; for (let t = .05; ratio('#ffffff',f) < 4.5 && t <= .25; t += .05) f = darken(c,t);
-    if (ratio('#ffffff',f) >= 4.5) fill = f; else on = navy;
-  }
-  const hero = ratio('#ffffff',c) >= 3 ? '#ffffff' : navy;
-  return {text, fill, on, hero};
+  const dark2 = c2 && lum(c2) < .05 ? c2 : navy;
+  let text = c; if (ratio(c,paper) < 3) for (let t = .05; ratio(text,paper) < 4.5 && t < .9; t += .05) text = darken(c,t);
+  const on = ratio('#ffffff',c) >= 3 ? '#ffffff' : dark2;
+  const on2 = c2 && ratio('#ffffff',c2) < 3 ? (ratio(c,c2) >= 3 ? c : navy) : '#ffffff';
+  return {text, fill: c, on, hero: on, on2};
 }
 const toneVars = c => { const t = tones(c); return `--accent:${c};--accent-text:${t.text};--accent-fill:${t.fill};--on-fill:${t.on};--on-hero:${t.hero}`; };
 
 function route(){
   const h = location.hash.slice(1), s = DATA.series.find(x=>slug(x.name)===h);
   const R=document.documentElement.style;
-  const tv = tones(s ? s.color : '#0c1343');
+  const tv = tones(s ? s.color : '#0c1343', s && s.accent2);
   R.setProperty('--accent', s ? s.color : '#0c1343'); R.setProperty('--accent-text', tv.text); R.setProperty('--accent-fill', tv.fill);
-  R.setProperty('--on-fill', tv.on); R.setProperty('--on-hero', tv.hero); R.setProperty('--accent2', s && s.accent2 ? s.accent2 : '#9d9079'); R.setProperty('--bronze', s && s.accent2 ? s.accent2 : '#9d9079');
+  R.setProperty('--on-fill', tv.on); R.setProperty('--on-hero', tv.hero); R.setProperty('--on-accent2', tv.on2 || '#ffffff'); R.setProperty('--accent2', s && s.accent2 ? s.accent2 : '#9d9079'); R.setProperty('--bronze', s && s.accent2 ? s.accent2 : '#9d9079');
   document.querySelector('meta[name=theme-color]').content = s ? s.color : '#0c1343';
   $('.whero').hidden = !!s; $('.ticker').hidden = !!s; $('#home2').hidden = !!s; $('#sv').hidden = !s;
   if(s) renderSeries(s); window.scrollTo(0,0);

@@ -3,8 +3,8 @@
   {
    "name": "Lite",
    "pdf": "pdf/Vivcon-Catalogue-Lite.pdf",
-   "color": "#003d6c",
-   "accent2": "#9d9079",
+   "color": "#003c6c",
+   "accent2": "#e5e5e5",
    "categories": [
     {
      "name": "HOME PROTECTION",
@@ -1696,8 +1696,8 @@
   {
    "name": "Classic",
    "pdf": "pdf/Vivcon-Catalogue-Classic.pdf",
-   "color": "#f7941d",
-   "accent2": "#9d9079",
+   "color": "#ff6600",
+   "accent2": "#000000",
    "categories": [
     {
      "name": "HOME PROTECTION",
@@ -3388,8 +3388,8 @@
   {
    "name": "Pro",
    "pdf": "pdf/Vivcon-Catalogue-Pro.pdf",
-   "color": "#ed1c24",
-   "accent2": "#9d9079",
+   "color": "#ff0000",
+   "accent2": "#191919",
    "categories": [
     {
      "name": "HOME PROTECTION",
@@ -5063,8 +5063,8 @@
   {
    "name": "Ultra",
    "pdf": "pdf/Vivcon-Catalogue-Ultra.pdf",
-   "color": "#111a21",
-   "accent2": "#0096d8",
+   "color": "#000000",
+   "accent2": "#00ccff",
    "categories": [
     {
      "name": "HOME PROTECTION",
