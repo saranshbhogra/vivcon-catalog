@@ -73,16 +73,30 @@ a{color:inherit;text-decoration:none}
 .sc b{display:block;font-size:17px;font-weight:900;letter-spacing:.04em;color:var(--c)}
 .sc span{font-size:12px;color:var(--muted)}
 
-/* series hero: quiet band in the series colour, packaging-style diagonal */
-.shero{position:relative;overflow:hidden;background:var(--accent);color:#fff;transition:background .3s}
-.shero::before{content:'';position:absolute;right:-8%;top:0;bottom:0;width:46%;background:rgba(255,255,255,.07);transform:skewX(-24deg)}
-.shero::after{content:'';position:absolute;right:30%;top:0;bottom:0;width:10px;background:var(--accent2);opacity:.85;transform:skewX(-24deg)}
-.shero .wrap{position:relative;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding-top:26px;padding-bottom:22px}
-.shero h1{font-weight:900;font-size:34px;letter-spacing:.05em;line-height:1}
-.shero h1 em{display:block;font-style:italic;font-weight:500;font-size:15px;letter-spacing:.02em;margin-top:4px;color:rgba(255,255,255,.85)}
-#sv[data-s=ultra] .shero h1 em{color:var(--accent2)}
-.shero p{font-size:12px;opacity:.85;max-width:180px;text-align:right}
-.shero + .line{height:4px;background:var(--accent2)}
+/* series hero: box-inspired colour block + diagonal second-colour cut */
+.shero{position:relative;overflow:hidden;background:var(--accent);color:var(--on-hero);transition:background .3s}
+.shero::after{content:'';position:absolute;right:-36px;top:0;bottom:0;width:42%;background:var(--accent2);transform:skewX(-18deg);transform-origin:top right;pointer-events:none}
+.shero .wrap{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:14px;padding-top:26px;padding-bottom:26px;min-height:176px}
+.shero-copy{flex:1;min-width:0}
+.shero-sub{font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;opacity:.88;margin-bottom:8px;font-weight:600}
+.shero h1{font-weight:800;font-size:38px;letter-spacing:.04em;line-height:1}
+.shero h1 em{display:block;font-style:normal;font-weight:600;font-size:14px;letter-spacing:.22em;text-transform:uppercase;margin-top:6px;color:var(--on-hero);opacity:.9}
+#sv[data-s=ultra] .shero h1 em{color:var(--accent2);opacity:1}
+.shero-img{flex:none;width:132px;height:132px;display:flex;align-items:center;justify-content:center}
+.shero-img img{max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 10px 18px rgba(0,0,0,.22))}
+@media(min-width:720px){
+  .shero::after{width:34%;right:-24px}
+  .shero .wrap{min-height:224px;padding-top:34px;padding-bottom:34px}
+  .shero h1{font-size:52px}
+  .shero-img{width:200px;height:176px}
+}
+.sfeat{background:var(--paper);border-bottom:1px solid #e6e2dd}
+.sfeat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px 14px;padding-top:14px;padding-bottom:14px}
+@media(min-width:720px){.sfeat-grid{grid-template-columns:repeat(4,1fr);gap:16px;padding-top:16px;padding-bottom:16px}}
+.sfeat-item{display:flex;align-items:center;gap:9px;font-size:12px;font-weight:500;color:var(--ink);line-height:1.25}
+.sfeat-item svg{flex:none;color:var(--accent-text)}
+.certs{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 10px;margin:34px 0 8px;padding:18px 14px;background:var(--paper);border:1px solid #e6e2dd;border-radius:10px}
+.certs span{font-family:'Lexend Deca','DM Sans',sans-serif;font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#1d2730;padding:6px 12px;border:1px solid #d9d4ce;border-radius:20px;background:var(--bg)}
 /* series view */
 .sv-head{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--line)}
 .sv-head .row{display:flex;align-items:center;gap:10px;height:54px}
@@ -223,10 +237,10 @@ body.open{overflow:hidden}
 td.mrp{color:var(--accent-text)}
 .chip{min-height:36px}
 .chip.on{background:var(--accent-fill);border-color:var(--accent-fill);color:var(--on-fill)}
-.bar .b1{background:var(--accent-fill);color:var(--on-fill)}
+.bar .b1{background:var(--accent2);color:var(--on-accent2,#fff);flex:1;clip-path:none;font-weight:700;font-size:12px;letter-spacing:.12em;padding:0 14px}
+.bar .b2{flex:none;min-width:44px;margin-left:0;clip-path:none;background:var(--accent-fill);color:var(--on-fill);font-family:'Lexend Deca','DM Sans',sans-serif;font-weight:700;font-size:11.5px;justify-content:center;padding:0 12px}
+.bar{height:32px;border-radius:4px;overflow:hidden}
 .shero{color:var(--on-hero)}
-.shero h1 em{color:var(--on-hero);opacity:.8}
-#sv[data-s=ultra] .shero h1 em{color:var(--accent2);opacity:1}
 th{color:#5d6572;font-size:10px}
 th .nt{text-transform:none;letter-spacing:.04em}
 th.ck,td.ck{width:52px;padding:0;text-align:center}
@@ -249,7 +263,6 @@ tbody tr:focus-visible{outline:2px solid var(--accent-text);outline-offset:-2px}
 @media(min-width:720px){.dock .wrap{justify-content:flex-end}.enq-btn{width:auto;min-width:340px}}
 .sel-list button{padding:10px 4px 10px 12px;min-height:40px;font-weight:500}
 .sel-list div{align-items:center}
-.bar .b2{color:var(--on-accent2,#fff)}
 #sv .shero::after{opacity:1}
 
 /* ---- 18 Dec: search, language, quantity, buyer type, offline ---- */
@@ -304,12 +317,26 @@ body.offline .top::after{content:'';display:block;height:3px;background:#c9a86a}
     </div>
     <nav class="chips" id="chips"></nav>
   </div>
-  <section class="shero"><div class="wrap"><h1 id="shName"></h1></div></section>
-  <div class="line"></div>
+  <section class="shero"><div class="wrap">
+    <div class="shero-copy">
+      <div class="shero-sub">Miniature Circuit Breaker</div>
+      <h1 id="shName"></h1>
+    </div>
+    <div class="shero-img"><img id="shImg" src="" alt=""></div>
+  </div></section>
+  <div class="sfeat"><div class="wrap sfeat-grid">
+    <div class="sfeat-item"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 10-12h-7l0-8z"/></svg><span>Instant Tripping</span></div>
+    <div class="sfeat-item"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg><span>Finger Proof</span></div>
+    <div class="sfeat-item"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c2.5 3 5 5.5 5 9a5 5 0 1 1-10 0c0-1.8.8-3.4 2-5 .2 1.4 1 2.2 2 2.5-.3-2.2.2-4.4 1-6.5z"/><path d="M4 20L20 4"/></svg><span>Fire Retardant</span></div>
+    <div class="sfeat-item"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="10" rx="5"/><circle cx="16" cy="12" r="2.5"/></svg><span>On &amp; Off Indicators</span></div>
+  </div></div>
   <div class="wrap"><label class="srch"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
     <input id="q2" type="search" autocomplete="off" enterkeyhint="search" data-ip="searchIn" placeholder="Search this series"></label></div>
   <p class="wrap none" id="none2" hidden data-i="none">No products match</p>
   <main class="wrap" id="svBody"></main>
+  <div class="wrap"><div class="certs" aria-label="Certifications">
+    <span>ISI</span><span>RoHS</span><span>ISO 9001:2015</span><span>Made in India</span>
+  </div></div>
 </div>
 
 <footer><div class="wrap">
@@ -476,13 +503,15 @@ function renderSeries(s){
   $('#sv').dataset.s = slug(s.name);
   $('#svTitle').textContent = s.name + ' ' + t('series');
   $('#shName').innerHTML = esc(s.name.toUpperCase()) + '<em>' + esc(t('series')) + '</em>';
+  const heroImg = (s.categories[0] && s.categories[0].products[0] && s.categories[0].products[0].images && s.categories[0].products[0].images[0]) || '';
+  $('#shImg').src = heroImg;
+  $('#shImg').alt = s.name + ' ' + t('series');
   $('#q2').value = ''; $('#none2').hidden = true;
   $('#svPdf').href = s.pdf;
   $('#chips').innerHTML = s.categories.map(c=>`<button class="chip" data-id="${c.id}" onclick="document.getElementById('c-${c.id}').scrollIntoView()">${esc(LANG === 'en' ? title(c.name) : catName(c.name))}</button>`).join('');
-  let n = 1;
   $('#svBody').innerHTML = s.categories.map(c=>`
     <section class="cat" id="c-${c.id}">
-      <h2><div class="bar"><div class="b1">${esc(catName(c.name))}</div><div class="b2">${n++}</div></div></h2>
+      <h2><div class="bar"><div class="b1">${esc(catName(c.name))}</div><div class="b2">${c.products.length}</div></div></h2>
       ${c.note ? `<div class="note">${esc(LANG !== 'en' && CATS[LANG][c.note] ? CATS[LANG][c.note] : c.note)}</div>` : ''}
       ${c.products.map((p,pi)=>card(s,c,p,pi)).join('')}
     </section>`).join('');
