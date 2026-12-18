@@ -378,8 +378,9 @@ const HEADS = {
 const BUYERS = [['Retailer','खुद्रा विक्रेता','रिटेलर'],['Wholesaler','थोक विक्रेता','होलसेलर'],['Distributor','वितरक','डिस्ट्रीब्यूटर'],
   ['Super stockist','सुपर स्टकिस्ट','सुपर स्टॉकिस्ट'],['Electrician / Contractor','इलेक्ट्रिसियन / ठेकेदार','इलेक्ट्रीशियन / ठेकेदार'],['Builder','बिल्डर','बिल्डर'],['Other','अन्य','अन्य']];
 const QTYS = [1,2,5,10,25,50,100];
-let LANG = (()=>{ try{ const v = localStorage.getItem('vv_lang'); if (L[v]) return v; }catch(e){}
-  const n = (navigator.language||'').slice(0,2); return L[n] ? n : 'en'; })();
+const store = {get(k){try{const v = localStorage.getItem(k); try{return JSON.parse(v)}catch(e){return v}}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const navLang = (navigator.language||'').slice(0,2);
+let LANG = L[store.get('vv_lang')] ? store.get('vv_lang') : L[navLang] ? navLang : 'en';
 const t = (k, n) => ((L[LANG]||L.en)[k] ?? L.en[k] ?? k).replace('{n}', n);
 const catName = c => LANG !== 'en' && CATS[LANG][c] ? CATS[LANG][c] : title(c).toUpperCase();
 const headName = h => { const k = h.replace(/\s+/g,' ').trim(); return LANG !== 'en' && HEADS[LANG][k] ? HEADS[LANG][k] : h; };
@@ -396,7 +397,6 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':
 const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const keep = {load(){try{return new Map(JSON.parse(sessionStorage.getItem('vv_sel')||'[]'))}catch(e){return new Map()}},
   save(){try{sessionStorage.setItem('vv_sel',JSON.stringify([...sel]))}catch(e){}}};
-const store = {get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 
 Promise.all([fetch('catalog.json',{cache:'no-cache'}).then(r=>r.json()), fetch('config.json',{cache:'no-cache'}).then(r=>r.json())]).then(([d,c])=>{
   DATA=d; CFG=c; sel = keep.load(); updDock();
@@ -407,7 +407,7 @@ Promise.all([fetch('catalog.json',{cache:'no-cache'}).then(r=>r.json()), fetch('
       <img src="${img}" alt="" loading="lazy"><b>${esc(s.name.toUpperCase())}</b><span data-i="series">${esc(t('series'))}</span></a>`}).join('');
   renderFields();
   applyLang();
-  $('#lang').onchange = e => { LANG = e.target.value; try{ localStorage.setItem('vv_lang', LANG); }catch(_){}
+  $('#lang').onchange = e => { LANG = e.target.value; store.set('vv_lang', LANG);
     applyLang(); renderFields(); if (!$('#sv').hidden) route(); if ($('#q').value) search(); if (document.body.classList.contains('open')) openSheet(); };
   let tq; $('#q').oninput = () => { clearTimeout(tq); tq = setTimeout(search, 150); };
   let tq2; $('#q2').oninput = () => { clearTimeout(tq2); tq2 = setTimeout(filterSeries, 150); };
@@ -498,7 +498,7 @@ function wireRows(root){
     tr.onkeydown=e=>{ if(e.key===' '||e.key==='Enter'){ e.preventDefault(); toggle(tr); } };
   });
 }
-const headHtml = h => esc(headName(h).replace('MRP (Rs) ','MRP (Rs)\n').replace(/\s+/g,' ').replace('MRP (Rs) ','MRP (Rs)\n'))
+const headHtml = h => esc(headName(h).replace(/\s+/g,' ').replace('MRP (Rs) ','MRP (Rs)\n'))
   .replace('(Rs)','<span class="nt">(Rs)</span>').replace('\n','<br>');
 
 function card(s,c,p,pi,opt){
