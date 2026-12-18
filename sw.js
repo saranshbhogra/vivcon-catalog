@@ -1,32 +1,9 @@
-const V = 'vv-2026-12-18d';
-const CORE = ['./', 'index.html', 'catalog.json', 'config.json'];
-const IMGS = ['img/01-home-protection-mcbs-classic-mcbs-dp.webp', 'img/01-home-protection-mcbs-classic-mcbs-fp.webp', 'img/01-home-protection-mcbs-classic-mcbs-sp.webp', 'img/01-home-protection-mcbs-classic-mcbs-tp.webp', 'img/01-home-protection-mcbs-lite-mcbs-dp-iso.webp', 'img/01-home-protection-mcbs-lite-mcbs-dp.webp', 'img/01-home-protection-mcbs-lite-mcbs-fp.webp', 'img/01-home-protection-mcbs-lite-mcbs-sp.webp', 'img/01-home-protection-mcbs-lite-mcbs-spn.webp', 'img/01-home-protection-mcbs-lite-mcbs-tp.webp', 'img/01-home-protection-mcbs-lite-mcbs-tpn.webp', 'img/01-home-protection-mcbs-pro-mcbs-dp.webp', 'img/01-home-protection-mcbs-pro-mcbs-fp.webp', 'img/01-home-protection-mcbs-pro-mcbs-sp.webp', 'img/01-home-protection-mcbs-pro-mcbs-spn.webp', 'img/01-home-protection-mcbs-pro-mcbs-tp.webp', 'img/01-home-protection-mcbs-pro-mcbs-tpn.webp', 'img/01-home-protection-mcbs-ultra-mcbs-dp-iso.webp', 'img/01-home-protection-mcbs-ultra-mcbs-dp.webp', 'img/01-home-protection-mcbs-ultra-mcbs-fp-iso.webp', 'img/01-home-protection-mcbs-ultra-mcbs-fp.webp', 'img/01-home-protection-mcbs-ultra-mcbs-sp.webp', 'img/01-home-protection-mcbs-ultra-mcbs-spn.webp', 'img/01-home-protection-mcbs-ultra-mcbs-tp.webp', 'img/01-home-protection-mcbs-ultra-mcbs-tpn.webp', 'img/01-home-protection-modular-mcbs-modular-mcb-dp.webp', 'img/01-home-protection-modular-mcbs-modular-mcb-sp-1.webp', 'img/01-home-protection-modular-mcbs-modular-mcb-sp.webp', 'img/02-changeovers-iso-mcb-type-co-co-1.webp', 'img/02-changeovers-iso-mcb-type-co-co-3.webp', 'img/02-changeovers-iso-mcb-type-iso-iso-dp.webp', 'img/02-changeovers-iso-mcb-type-iso-iso-fp.webp', 'img/03-mounting-accessories-gang-box-12m.webp', 'img/03-mounting-accessories-gang-box-2m.webp', 'img/03-mounting-accessories-gang-box-6m.webp', 'img/03-mounting-accessories-metal-box-3m.webp', 'img/03-mounting-accessories-metal-box-4m.webp', 'img/03-mounting-accessories-metal-box-6m.webp', 'img/03-mounting-accessories-metallic-encl-2-pole.webp', 'img/03-mounting-accessories-metallic-encl-4-pole.webp', 'img/03-mounting-accessories-plastic-encl-dp-fp.webp', 'img/03-mounting-accessories-plastic-encl-sp-tp.webp', 'img/03-mounting-accessories-surface-box-12m.webp', 'img/03-mounting-accessories-surface-box-3m.webp', 'img/03-mounting-accessories-surface-box-6m.webp', 'img/03-mounting-accessories-tiny-mcb-encl-big-indicator.webp', 'img/03-mounting-accessories-tiny-mcb-encl-small-indicator.webp', 'img/04-switchgears-busbar-chambers-busbar-chamber-step-type.webp', 'img/04-switchgears-busbar-chambers-busbar-chamber.webp', 'img/04-switchgears-changeover-switch-changeover-switch-knife-type-dp.webp', 'img/04-switchgears-changeover-switch-changeover-switch-knife-type-fp.webp', 'img/04-switchgears-changeover-switch-changeover-switch-u-type-dp.webp', 'img/04-switchgears-changeover-switch-changeover-switch-u-type-fp.webp', 'img/04-switchgears-main-switch-main-switch.webp', 'img/05-distribution-boards-mccb-box-mccb-box.webp', 'img/05-distribution-boards-spn-dd-classic-spn.webp', 'img/05-distribution-boards-spn-dd-lite-spn.webp', 'img/05-distribution-boards-spn-dd-ultra-spn.webp', 'img/05-distribution-boards-spn-sd-spn-sd.webp', 'img/05-distribution-boards-tpn-dd-classic-tpn.webp', 'img/05-distribution-boards-tpn-dd-ultra-tpn.webp', 'img/06-switches-sockets-accessories-16a-3-pin-top.webp', 'img/06-switches-sockets-accessories-25a-motor-starter.webp', 'img/06-switches-sockets-accessories-4-step-regulator.webp', 'img/06-switches-sockets-accessories-6-16a-ss-combined-with-box.webp', 'img/06-switches-sockets-accessories-6a-3-pin-top.webp', 'img/06-switches-sockets-accessories-indicator.webp', 'img/06-switches-sockets-accessories-male-female.webp', 'img/06-switches-sockets-accessories-pin-top.webp', 'img/06-switches-sockets-accessories-usb-charger-socket.webp', 'img/06-switches-sockets-extensions-classic-cord-reel.webp', 'img/06-switches-sockets-extensions-classic-power-strip.webp', 'img/06-switches-sockets-extensions-lite-cord-reel.webp', 'img/06-switches-sockets-extensions-lite-power-strip.webp', 'img/06-switches-sockets-extensions-power-strip-1.webp', 'img/06-switches-sockets-extensions-power-strip.webp', 'img/06-switches-sockets-extensions-pro-cord-reel.webp', 'img/06-switches-sockets-extensions-ultra-cord-reel.webp', 'img/06-switches-sockets-sockets-13a-universal-socket.webp', 'img/06-switches-sockets-sockets-2-pin-socket.webp', 'img/06-switches-sockets-sockets-5-pin-socket.webp', 'img/06-switches-sockets-sockets-6-16a-multi-socket-porcelain-base.webp', 'img/06-switches-sockets-switches-classic-16a-1-way.webp', 'img/06-switches-sockets-switches-classic-6a-1-way.webp', 'img/06-switches-sockets-switches-classic-6a-2-way.webp', 'img/06-switches-sockets-switches-classic-6a-bell-push.webp', 'img/06-switches-sockets-switches-lite-16a-1-way.webp', 'img/06-switches-sockets-switches-lite-6a-1-way.webp', 'img/06-switches-sockets-switches-lite-6a-2-way.webp', 'img/06-switches-sockets-switches-lite-6a-bell-push.webp', 'img/06-switches-sockets-switches-pro-16a-1-way.webp', 'img/06-switches-sockets-switches-pro-6a-1-way.webp', 'img/06-switches-sockets-switches-pro-6a-2-way.webp', 'img/06-switches-sockets-switches-pro-6a-bell-push.webp', 'img/06-switches-sockets-switches-ultra-16a-1-way.webp', 'img/06-switches-sockets-switches-ultra-6a-1-way.webp', 'img/06-switches-sockets-switches-ultra-6a-2-way.webp', 'img/06-switches-sockets-switches-ultra-6a-bell-push.webp', 'img/07-modular-switchplates-holders-4-x-4-ceiling-holder.webp', 'img/07-modular-switchplates-holders-angle-holder.webp', 'img/07-modular-switchplates-holders-batten-holder.webp', 'img/07-modular-switchplates-holders-jumbo-batten-holder.webp', 'img/07-modular-switchplates-switchplates-classic-switch-plate-black.webp', 'img/07-modular-switchplates-switchplates-classic-switch-plate.webp', 'img/07-modular-switchplates-switchplates-glass-plate.webp', 'img/07-modular-switchplates-switchplates-lite-switch-plate.webp', 'img/07-modular-switchplates-switchplates-pro-switch-plate.webp', 'img/logo.png', 'img/share.jpg'];
-
-self.addEventListener('install', e => {
-  e.waitUntil(caches.open(V).then(async c => {
-    await c.addAll(CORE);
-    await Promise.all(IMGS.map(u => c.add(u).catch(() => {})));
-  }).then(() => self.skipWaiting()));
-});
-
-self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k))))
-    .then(() => self.clients.claim()));
-});
-
-self.addEventListener('fetch', e => {
-  const r = e.request, u = new URL(r.url);
-  if (r.method !== 'GET' || u.origin !== location.origin) return;
-  const fresh = r.mode === 'navigate' || /\.(html|json)$/.test(u.pathname) || u.pathname.endsWith('/');
-  if (fresh) {
-    e.respondWith(fetch(r).then(res => {
-      if (res.ok) { const copy = res.clone(); caches.open(V).then(c => c.put(r.mode === 'navigate' ? 'index.html' : r, copy)); }
-      return res;
-    }).catch(() => caches.match(r.mode === 'navigate' ? 'index.html' : r, {ignoreSearch: true})));
-    return;
-  }
-  e.respondWith(caches.match(r).then(hit => hit || fetch(r).then(res => {
-    if (res.ok && res.status === 200) { const copy = res.clone(); caches.open(V).then(c => c.put(r, copy)); }
-    return res;
-  })));
-});
+// Retires the offline copy saved under the old address, then hands over to the root site.
+self.addEventListener('install', () => self.skipWaiting());
+self.addEventListener('activate', e => e.waitUntil(
+  caches.keys()
+    .then(ks => Promise.all(ks.filter(k => k.startsWith('vv-')).map(k => caches.delete(k))))
+    .then(() => self.registration.unregister())
+    .then(() => self.clients.matchAll({type: 'window'}))
+    .then(cs => cs.forEach(c => c.navigate(c.url)))
+));
