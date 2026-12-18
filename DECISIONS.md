@@ -9,4 +9,5 @@
 - 2026-12-18: Quantity (boxes) and business type are dropdowns. The link adds `&q=` (per code) and `&t=`. No salesperson tag.
 - 2026-12-18: Language switch English / Nepali / Hindi for screen text, categories and headings only. Product data and the WhatsApp message stay English.
 - 2026-12-18: Offline: network first for HTML/JSON, photos saved on install, PDFs saved when opened. Cache name bumped on every publish.
-- 2026-12-18: Work on main only; other branches deleted.
+- 2026-12-18: Series pages: banner in the series colour with a diagonal cut in the second colour and the first product photo; feature strip with four icons; thin category bars in the second colour; certification row at the end. Product cards, the select control, tones and the home page unchanged.
+- 2026-12-18: Work on main only; other branches deleted. Screenshots and work notes stay out of this repo.
